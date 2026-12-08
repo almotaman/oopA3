@@ -1,24 +1,24 @@
 // File with team details and who did which part of the code
-SECTION:       S05
+SECTION:       S09
 
-ZIP_FILE:      CS213_A2_Part2_S05_ID1_ID2_ID3_ID4.zip
+ZIP_FILE:     A3_S09_Part1_TAAndrew_20230810_20253015_20253031_20253047.zip
 
-ID1:           20250001
-NAME1:         Full Name
-FILES1:        Memory.h, Memory.cpp
+ID1:           20230810
+NAME1:         Turki Osman Mohamed Nur
+FILES1:        NumericalBoard.h, NumericalBoard.cpp
 
-ID2:           20250002
-NAME2:         Full Name
-FILES2:        CPU.h, CPU.cpp
+ID2:           20253015
+NAME2:         Abdlerahman Ali Abdlrahman
+FILES2:        NumericalUI.cpp , NumericalUI.h , main.cpp
 
-ID3:           20250003
-NAME3:         Full Name
-FILES3:        Machine.h, Machine.cpp
+ID3:           20253031
+NAME3:         Mohammed Faisal Elmoftah
+FILES3:        InfinityBoard.h
 
-ID4:           20250004
-NAME4:         Full Name
-FILES4:        A2-S05-IDs.cpp
+ID4:           20253047
+NAME4:         Almotaman Abdalbagy Osman
+FILES4:        UI ,Infinity_UI.cpp , Infinity_UI.h
 
-GITHUB:        https://github.com/...
+GITHUB:        https://github.com/almotaman/oopA3.git
 VIDEO_DESIGN:  https://youtube.com/...
 VIDEO_GUI:     https://youtube.com/...   (leave blank if no GUI)
