@@ -11,5 +11,9 @@ add_executable(oopA3
         XO_Game.cpp
         Infinity_UI.h
         Infinity_UI.cpp
-        
+        NumericalUI.h
+        NumericalUI.cpp
+        InfinityBoard.h
+        NumericalBoard.h
+
 )

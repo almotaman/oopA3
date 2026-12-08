@@ -1,5 +1,5 @@
 #pragma once
- 
+
 #include <array>
 #include <iomanip>
 #include <iostream>
@@ -198,60 +198,60 @@ namespace bgf {
      * @brief Standard Console (Terminal) UI base class.
      */
     template <typename T>
-    class ConsoleUI : public UI<T> {
-    protected:
-        int cell_width;
-
-        std::string prompt_player_name(const std::string& label) {
-            std::string name;
-            std::cout << "Enter " << label << " name: ";
-            std::getline(std::cin >> std::ws, name);
-            return name;
-        }
-
-        PlayerType prompt_player_type(const std::string& label) {
-            std::cout << "Choose " << label << " type:\n"
-                << "1. Human\n"
-                << "2. Random Computer\n"
-                << "3. Smart AI\n> ";
-            int choice = 1;
-            while (!(std::cin >> choice) || choice < 1 || choice > 3) {
-                std::cin.clear();
-                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-                std::cout << "Invalid choice. Enter 1, 2, or 3: ";
-            }
-            if (choice == 2) return PlayerType::RANDOM;
-            if (choice == 3) return PlayerType::AI;
-            return PlayerType::HUMAN;
-        }
-
-    public:
-        ConsoleUI(int width = 3) : cell_width(width) {}
-
-        void display_message(const std::string& message) override {
-            std::cout << message << "\n";
-        }
-
-        void display_board_matrix(const std::vector<std::vector<T>>& matrix) const override {
-            if (matrix.empty() || matrix[0].empty()) return;
-
-            int rows = static_cast<int>(matrix.size());
-            int cols = static_cast<int>(matrix[0].size());
-
-            std::cout << "\n    ";
-            for (int j = 0; j < cols; ++j)
-                std::cout << std::setw(cell_width + 1) << j;
-            std::cout << "\n   " << std::string((cell_width + 2) * cols, '-') << "\n";
-
-            for (int i = 0; i < rows; ++i) {
-                std::cout << std::setw(2) << i << " |";
-                for (int j = 0; j < cols; ++j)
-                    std::cout << std::setw(cell_width) << matrix[i][j] << " |";
-                std::cout << "\n   " << std::string((cell_width + 2) * cols, '-') << "\n";
-            }
-            std::cout << std::endl;
-        }
-    };
+    // class ConsoleUI : public UI<T> {
+    // protected:
+    //     int cell_width;
+    //
+    //     std::string prompt_player_name(const std::string& label) {
+    //         std::string name;
+    //         std::cout << "Enter " << label << " name: ";
+    //         std::getline(std::cin >> std::ws, name);
+    //         return name;
+    //     }
+    //
+    //     PlayerType prompt_player_type(const std::string& label) {
+    //         std::cout << "Choose " << label << " type:\n"
+    //             << "1. Human\n"
+    //             << "2. Random Computer\n"
+    //             << "3. Smart AI\n> ";
+    //         int choice = 1;
+    //         while (!(std::cin >> choice) || choice < 1 || choice > 3) {
+    //             std::cin.clear();
+    //             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    //             std::cout << "Invalid choice. Enter 1, 2, or 3: ";
+    //         }
+    //         if (choice == 2) return PlayerType::RANDOM;
+    //         if (choice == 3) return PlayerType::AI;
+    //         return PlayerType::HUMAN;
+    //     }
+    //
+    // public:
+    //     ConsoleUI(int width = 3) : cell_width(width) {}
+    //
+    //     void display_message(const std::string& message) override {
+    //         std::cout << message << "\n";
+    //     }
+    //
+    //     void display_board_matrix(const std::vector<std::vector<T>>& matrix) const override {
+    //         if (matrix.empty() || matrix[0].empty()) return;
+    //
+    //         int rows = static_cast<int>(matrix.size());
+    //         int cols = static_cast<int>(matrix[0].size());
+    //
+    //         std::cout << "\n    ";
+    //         for (int j = 0; j < cols; ++j)
+    //             std::cout << std::setw(cell_width + 1) << j;
+    //         std::cout << "\n   " << std::string((cell_width + 2) * cols, '-') << "\n";
+    //
+    //         for (int i = 0; i < rows; ++i) {
+    //             std::cout << std::setw(2) << i << " |";
+    //             for (int j = 0; j < cols; ++j)
+    //                 std::cout << std::setw(cell_width) << matrix[i][j] << " |";
+    //             std::cout << "\n   " << std::string((cell_width + 2) * cols, '-') << "\n";
+    //         }
+    //         std::cout << std::endl;
+    //     }
+    // };
 
     /**
      * @brief Controls turn-taking and win/draw checking.
