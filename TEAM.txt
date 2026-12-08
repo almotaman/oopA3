@@ -1,7 +1,7 @@
 // File with team details and who did which part of the code
-SECTION:       S05
+SECTION:       S09
 
-ZIP_FILE:      CS213_A2_Part2_S05_ID1_ID2_ID3_ID4.zip
+ZIP_FILE:      CS213_A3_Part1_S09_20230810_20253015_20253031_20253047.zip
 
 ID1:           20250001
 NAME1:         Full Name
@@ -11,9 +11,9 @@ ID2:           20250002
 NAME2:         Full Name
 FILES2:        CPU.h, CPU.cpp
 
-ID3:           20250003
-NAME3:         Full Name
-FILES3:        Machine.h, Machine.cpp
+ID3:           20253031
+NAME3:         Mohammed Faisal Elmoftah Norelhuda
+FILES3:        InfinityBoard.h
 
 ID4:           20250004
 NAME4:         Full Name
