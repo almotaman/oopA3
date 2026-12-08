@@ -1,42 +1,74 @@
 #include "BoardGame_Framework.h"
-#include "XO_Game.h"
+#include "NumericalBoard.h"
+#include "NumericalUI.h"
+#include "Infinity_UI.h"
+#include "InfinityBoard.h"
 #include <iostream>
+#include <limits>
+using namespace std;
 
-void play_xo() {
-    auto ui = std::make_shared<XOConsoleUI>();
-    auto board = std::make_shared<XOBoard>();
-    auto players = ui->setup_players();
+class GameMenu {
+private:
+    int choice;
 
-    bgf::GameEngine<char> game(board, players, ui);
-    game.run();
-}
+    void showMenu() {
+        cout << "\n==============================\n";
+        cout << "   FCAI Board Games Menu\n";
+        cout << "==============================\n";
+        cout << "1. Numerical Tic-Tac-Toe\n";
+        cout << "2. Infinity Tic-Tac-Toe\n";
+        cout << "0. Exit\n";
+        cout << "Choose a game: ";
+    }
 
-int main() {
-    while (true) {
-        std::cout << "\n==============================\n"
-            << "   FCAI Board Games Menu\n"
-            << "==============================\n"
-            << "1. Classic X-O (3x3)\n"
-            << "0. Exit\n"
-            << "Choose a game: ";
-
-        int choice;
-        if (!(std::cin >> choice)) {
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            continue;
+    bool readChoice() {
+        if (cin >> choice) {
+            return true;
         }
+        if (cin.eof()) {
+            choice = 0;
+            return true;
+        }
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        return false;
+    }
 
-        if (choice == 0) break;
+    template <typename T, typename UI, typename Board>
+    void playGame() {
+        auto ui = make_shared<UI>();
+        auto board = make_shared<Board>();
+        auto players = ui->setup_players();
+        bgf::GameEngine<T> game(board, players, ui);
+        game.run();
+    }
 
-        switch (choice) {
-        case 1:
-            play_xo();
-            break;
-        default:
-            std::cout << "Invalid choice. Try again.\n";
-            break;
+public:
+    GameMenu() : choice(-1) {}
+
+    void run() {
+        while (choice != 0) {
+            showMenu();
+
+            if (!readChoice()) {
+                continue;
+            }
+
+            if (choice == 1) {
+                playGame<int, NumericalConsoleUI, NumericalBoard>();
+            }
+            else if (choice == 2) {
+                playGame<char, InfinityConsoleUI, InfinityBoard>();
+            }
+            else if (choice != 0) {
+                cout << "Invalid choice.\n";
+            }
         }
     }
+};
+
+int main() {
+    GameMenu menu;
+    menu.run();
     return 0;
 }
