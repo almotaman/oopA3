@@ -15,6 +15,7 @@
 #include "FiveByFivePlayer.h"
 #include "FourByFour_Game.h"
 #include "InfinityBoard.h"
+#include "Memory_Game.h"
 #include "Misere_Game.h"
 #include "NumericalBoard.h"
 #include "Pyramid_Game.h"
@@ -41,10 +42,10 @@ enum GameId {
     GAME_PYRAMID = 5,
     GAME_NUMERICAL = 6,
     GAME_INFINITY = 7,
-    GAME_XO = 8,
-    GAME_SUS_PENDING = 9,
-    GAME_FOUR_ROW_PENDING = 10,
-    GAME_GROUP3_PENDING = 11
+    GAME_MEMORY = 8,
+    GAME_XO = 9,
+    GAME_SUS_PENDING = 10,
+    GAME_FOUR_ROW_PENDING = 11
 };
 
 enum PlayerMode {
@@ -92,6 +93,7 @@ bool IsCellVisibleInGame(int gameId, int r, int c) {
     case GAME_MISERE:
     case GAME_NUMERICAL:
     case GAME_INFINITY:
+    case GAME_MEMORY:
     case GAME_XO:
         return r >= 0 && r < 3 && c >= 0 && c < 3;
     default:
@@ -260,6 +262,8 @@ void UpdateScreen(HWND hwnd, bool showGameOverDialog = true) {
             SetWindowTextA(g_hintText, "Type a letter A-Z above, then click a cell to form a 3-letter word.");
         } else if (g_currentGame == GAME_INFINITY) {
             SetWindowTextA(g_hintText, "Infinity 3x3: after 6 moves, the oldest mark vanishes each turn.");
+        } else if (g_currentGame == GAME_MEMORY) {
+            SetWindowTextA(g_hintText, "Memory 3x3: placed marks are hidden ('?') - remember every move!");
         } else if (g_currentGame == GAME_5X5) {
             SetWindowTextA(g_hintText, "5x5 Tic-Tac-Toe: most 3-in-a-row sequences after 24 moves wins.");
         } else {
@@ -359,6 +363,12 @@ void StartSelectedGame(HWND hwnd) {
 
     case GAME_INFINITY:
         board = std::make_shared<InfinityBoard>();
+        if (g_currentMode == MODE_2P) p2 = std::make_shared<bgf::Player<char>>("Player 2", 'O', bgf::PlayerType::HUMAN);
+        else p2 = std::make_shared<bgf::RandomPlayer<char>>("Random Bot", 'O');
+        break;
+
+    case GAME_MEMORY:
+        board = std::make_shared<MemoryBoard>();
         if (g_currentMode == MODE_2P) p2 = std::make_shared<bgf::Player<char>>("Player 2", 'O', bgf::PlayerType::HUMAN);
         else p2 = std::make_shared<bgf::RandomPlayer<char>>("Random Bot", 'O');
         break;
@@ -490,10 +500,10 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             "#8  Pyramid Tic-Tac-Toe",
             "#9  Numerical Tic-Tac-Toe",
             "#11 Infinity Tic-Tac-Toe",
+            "#13 Memory Tic-Tac-Toe",
             "XO  Classic Tic-Tac-Toe",
             "#1  SUS [Pending Member 1]",
-            "#2  Four-in-a-Row [Pending]",
-            "#10/#12/#13 Group #3 [Pending]"
+            "#2  Four-in-a-Row [Pending]"
         };
         for (const char* name : gameNames) {
             SendMessageA(g_gameCombo, CB_ADDSTRING, 0, (LPARAM)name);

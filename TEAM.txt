@@ -21,7 +21,7 @@ FILES3:        InfinityBoard.h, Misere_Game.h, Misere_Game.cpp, Diamond_Game.h, 
 ID4:           20253047
 NAME4:         Almotaman Abdalbagy Osman
 EMAIL4:        20253047@stud.fci-cu.edu.eg
-FILES4:        Infinity_UI.h, Infinity_UI.cpp, FourByFour_Game.h, FourByFour_Game.cpp, Pyramid_Game.h, Pyramid_Game.cpp, BoardGames_Windows.cpp, main.cpp, CMakeLists.txt
+FILES4:        Infinity_UI.h, Infinity_UI.cpp, FourByFour_Game.h, FourByFour_Game.cpp, Pyramid_Game.h, Pyramid_Game.cpp, Memory_Game.h, Memory_Game.cpp, BoardGames_Windows.cpp, main.cpp, CMakeLists.txt
 
 GITHUB:        https://github.com/almotaman/oopA3.git
 VIDEO_DESIGN:  https://youtube.com/...

@@ -5,6 +5,7 @@
 #include "FourByFour_Game.h"
 #include "InfinityBoard.h"
 #include "Infinity_UI.h"
+#include "Memory_Game.h"
 #include "Misere_Game.h"
 #include "NumericalBoard.h"
 #include "NumericalUI.h"
@@ -37,7 +38,7 @@ private:
         std::cout << "  8. Pyramid Tic-Tac-Toe\n";
         std::cout << "  9. Numerical Tic-Tac-Toe     (Group)\n";
         std::cout << " 10. Infinity Tic-Tac-Toe      (Group)\n";
-        std::cout << " 11. Group Game #3             [Pending Team]\n";
+        std::cout << " 11. Memory Tic-Tac-Toe        (Group)\n";
         std::cout << " 12. Classic X-O               (Framework Example)\n";
         std::cout << "  0. Exit\n";
         std::cout << "=========================================\n";
@@ -106,7 +107,7 @@ public:
                 playGame<char, InfinityConsoleUI, InfinityBoard>();
                 break;
             case 11:
-                std::cout << "\nGroup Game #3 is pending team selection/upload.\n";
+                playGame<char, MemoryConsoleUI, MemoryBoard>();
                 break;
             case 12:
                 playGame<char, XOConsoleUI, XOBoard>();

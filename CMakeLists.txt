@@ -24,6 +24,8 @@ set(GAME_SOURCES
         FourByFour_Game.cpp
         Pyramid_Game.h
         Pyramid_Game.cpp
+        Memory_Game.h
+        Memory_Game.cpp
         NumericalBoard.h
         NumericalUI.h
         NumericalUI.cpp
@@ -58,6 +60,8 @@ if(WIN32)
             FourByFour_Game.cpp
             Pyramid_Game.h
             Pyramid_Game.cpp
+            Memory_Game.h
+            Memory_Game.cpp
             NumericalBoard.h
             InfinityBoard.h
     )
