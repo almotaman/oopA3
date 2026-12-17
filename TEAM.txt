@@ -1,24 +1,28 @@
 // File with team details and who did which part of the code
 SECTION:       S09
 
-ZIP_FILE:     A3_S09_Part1_TAAndrew_20230810_20253015_20253031_20253047.zip
+ZIP_FILE:      A3_S09_Part2_TAAndrew_20230810_20253015_20253031_20253047.zip
 
 ID1:           20230810
 NAME1:         Turki Osman Mohamed Nur
-FILES1:        NumericalBoard.h, NumericalBoard.cpp
+EMAIL1:        toorki2001@gmail.com
+FILES1:        NumericalBoard.h (Part 1); [Pending Part 2: #1 SUS, #2 Four-in-a-Row]
 
 ID2:           20253015
 NAME2:         Abdlerahman Ali Abdlrahman
-FILES2:        NumericalUI.cpp , NumericalUI.h , main.cpp
+EMAIL2:        20253015@stud.fci-cu.edu.eg
+FILES2:        NumericalUI.h, NumericalUI.cpp, FiveByFiveBoard.h, FiveByFivePlayer.h, FiveByFive_UI.h, FiveByFive_UI.cpp, FiveByFive-Windows.cpp, WordBoard.h, WordPlayer.h, Word_UI.h, Word_UI.cpp, Word-Windows.cpp
 
 ID3:           20253031
 NAME3:         Mohammed Faisal Elmoftah
-FILES3:        InfinityBoard.h
+EMAIL3:        20253031@stud.fci-cu.edu.eg
+FILES3:        InfinityBoard.h, Misere_Game.h, Misere_Game.cpp, Diamond_Game.h, Diamond_Game.cpp
 
 ID4:           20253047
 NAME4:         Almotaman Abdalbagy Osman
-FILES4:        UI ,Infinity_UI.cpp , Infinity_UI.h
+EMAIL4:        20253047@stud.fci-cu.edu.eg
+FILES4:        Infinity_UI.h, Infinity_UI.cpp, FourByFour_Game.h, FourByFour_Game.cpp, Pyramid_Game.h, Pyramid_Game.cpp, BoardGames_Windows.cpp, main.cpp, CMakeLists.txt
 
 GITHUB:        https://github.com/almotaman/oopA3.git
 VIDEO_DESIGN:  https://youtube.com/...
-VIDEO_GUI:     https://youtube.com/...   (leave blank if no GUI)
+VIDEO_GUI:     https://youtube.com/...
