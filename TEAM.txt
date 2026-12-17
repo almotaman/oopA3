@@ -6,7 +6,7 @@ ZIP_FILE:      A3_S09_Part2_TAAndrew_20230810_20253015_20253031_20253047.zip
 ID1:           20230810
 NAME1:         Turki Osman Mohamed Nur
 EMAIL1:        toorki2001@gmail.com
-FILES1:        NumericalBoard.h (Part 1); [Pending Part 2: #1 SUS, #2 Four-in-a-Row]
+FILES1:        NumericalBoard.h, SUS.h, FourInRow.h
 
 ID2:           20253015
 NAME2:         Abdlerahman Ali Abdlrahman

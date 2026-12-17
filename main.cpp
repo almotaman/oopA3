@@ -3,6 +3,7 @@
 #include "FiveByFiveBoard.h"
 #include "FiveByFive_UI.h"
 #include "FourByFour_Game.h"
+#include "FourInRow.h"
 #include "InfinityBoard.h"
 #include "Infinity_UI.h"
 #include "Memory_Game.h"
@@ -10,6 +11,7 @@
 #include "NumericalBoard.h"
 #include "NumericalUI.h"
 #include "Pyramid_Game.h"
+#include "SUS.h"
 #include "WordBoard.h"
 #include "Word_UI.h"
 #include "XO_Game.h"
@@ -28,8 +30,8 @@ private:
         std::cout << "\n=========================================\n";
         std::cout << "       FCAI Board Games Suite (Menu)\n";
         std::cout << "=========================================\n";
-        std::cout << "  1. SUS Tic-Tac-Toe           [Pending Member 1]\n";
-        std::cout << "  2. Four-in-a-Row             [Pending Member 1]\n";
+        std::cout << "  1. SUS Tic-Tac-Toe\n";
+        std::cout << "  2. Four-in-a-Row\n";
         std::cout << "  3. 5x5 Tic-Tac-Toe\n";
         std::cout << "  4. Word Tic-Tac-Toe\n";
         std::cout << "  5. Misere Tic-Tac-Toe\n";
@@ -79,8 +81,10 @@ public:
 
             switch (choice) {
             case 1:
+                run_sus_game();
+                break;
             case 2:
-                std::cout << "\nThis game is pending upload from Member 1.\n";
+                run_four_in_row_game();
                 break;
             case 3:
                 playGame<char, FiveByFiveConsoleUI, FiveByFiveBoard>();

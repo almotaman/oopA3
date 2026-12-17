@@ -14,11 +14,13 @@
 #include "FiveByFiveBoard.h"
 #include "FiveByFivePlayer.h"
 #include "FourByFour_Game.h"
+#include "FourInRow.h"
 #include "InfinityBoard.h"
 #include "Memory_Game.h"
 #include "Misere_Game.h"
 #include "NumericalBoard.h"
 #include "Pyramid_Game.h"
+#include "SUS.h"
 #include "WordBoard.h"
 #include "WordPlayer.h"
 #include "XO_Game.h"
@@ -30,22 +32,22 @@ enum ControlId {
     ID_MODE_COMBO = 2,
     ID_BTN_NEW = 3,
     ID_INPUT_BOX = 4,
-    ID_CELL_BASE = 100 // 100..124 for up to 5x5 cells
+    ID_CELL_BASE = 100 // 100..141 for up to 6x7 cells
 };
 
 enum GameId {
-    GAME_5X5 = 0,
-    GAME_WORD = 1,
-    GAME_MISERE = 2,
-    GAME_DIAMOND = 3,
-    GAME_4X4 = 4,
-    GAME_PYRAMID = 5,
-    GAME_NUMERICAL = 6,
-    GAME_INFINITY = 7,
-    GAME_MEMORY = 8,
-    GAME_XO = 9,
-    GAME_SUS_PENDING = 10,
-    GAME_FOUR_ROW_PENDING = 11
+    GAME_SUS = 0,
+    GAME_FOUR_IN_ROW = 1,
+    GAME_5X5 = 2,
+    GAME_WORD = 3,
+    GAME_MISERE = 4,
+    GAME_DIAMOND = 5,
+    GAME_4X4 = 6,
+    GAME_PYRAMID = 7,
+    GAME_NUMERICAL = 8,
+    GAME_INFINITY = 9,
+    GAME_MEMORY = 10,
+    GAME_XO = 11
 };
 
 enum PlayerMode {
@@ -54,6 +56,9 @@ enum PlayerMode {
     MODE_2P = 2
 };
 
+constexpr int MAX_GRID_ROWS = 6;
+constexpr int MAX_GRID_COLS = 7;
+
 HWND g_gameCombo = nullptr;
 HWND g_modeCombo = nullptr;
 HWND g_btnNew = nullptr;
@@ -61,7 +66,7 @@ HWND g_statusText = nullptr;
 HWND g_hintText = nullptr;
 HWND g_inputLabel = nullptr;
 HWND g_inputBox = nullptr;
-HWND g_cells[5][5] = {};
+HWND g_cells[MAX_GRID_ROWS][MAX_GRID_COLS] = {};
 
 HFONT g_uiFont = nullptr;
 HFONT g_bigFont = nullptr;
@@ -81,6 +86,8 @@ std::unique_ptr<bgf::GameEngine<int>> g_intEngine;
 
 bool IsCellVisibleInGame(int gameId, int r, int c) {
     switch (gameId) {
+    case GAME_FOUR_IN_ROW:
+        return r >= 0 && r < 6 && c >= 0 && c < 7;
     case GAME_5X5:
         return r >= 0 && r < 5 && c >= 0 && c < 5;
     case GAME_DIAMOND:
@@ -89,6 +96,7 @@ bool IsCellVisibleInGame(int gameId, int r, int c) {
         return r >= 0 && r < 4 && c >= 0 && c < 4;
     case GAME_PYRAMID:
         return PyramidBoard::is_playable_cell(r, c);
+    case GAME_SUS:
     case GAME_WORD:
     case GAME_MISERE:
     case GAME_NUMERICAL:
@@ -103,10 +111,12 @@ bool IsCellVisibleInGame(int gameId, int r, int c) {
 
 void LayoutBoardForGame(int gameId) {
     const int boardTop = 145;
-    const int areaWidth = 520;
+    const int areaWidth = 560;
 
     int rows = 3, cols = 3, cellSize = 105, gap = 8;
-    if (gameId == GAME_5X5 || gameId == GAME_DIAMOND) {
+    if (gameId == GAME_FOUR_IN_ROW) {
+        rows = 6; cols = 7; cellSize = 62; gap = 6;
+    } else if (gameId == GAME_5X5 || gameId == GAME_DIAMOND) {
         rows = 5; cols = 5; cellSize = 74; gap = 6;
     } else if (gameId == GAME_4X4) {
         rows = 4; cols = 4; cellSize = 88; gap = 8;
@@ -118,8 +128,8 @@ void LayoutBoardForGame(int gameId) {
     int startX = (areaWidth - totalW) / 2;
     HFONT cellFont = (cellSize >= 95) ? g_bigFont : g_medFont;
 
-    for (int r = 0; r < 5; ++r) {
-        for (int c = 0; c < 5; ++c) {
+    for (int r = 0; r < MAX_GRID_ROWS; ++r) {
+        for (int c = 0; c < MAX_GRID_COLS; ++c) {
             if (r < rows && c < cols && IsCellVisibleInGame(gameId, r, c)) {
                 int x = startX + c * (cellSize + gap);
                 int y = boardTop + r * (cellSize + gap);
@@ -172,12 +182,6 @@ std::string BuildNumericalHint(const std::vector<std::vector<int>>& mat, int tur
 }
 
 void UpdateScreen(HWND hwnd, bool showGameOverDialog = true) {
-    if (g_currentGame >= GAME_SUS_PENDING) {
-        SetWindowTextA(g_statusText, "Pending teammate push to GitHub.");
-        SetWindowTextA(g_hintText, "Select an implemented game (#3-#9, #11, or XO) to play.");
-        return;
-    }
-
     if (g_isNumerical && g_intEngine) {
         const auto mat = g_intEngine->get_board().get_display_matrix();
         bool isOver = (g_intEngine->get_status() != bgf::GameStatus::IN_PROGRESS);
@@ -209,8 +213,8 @@ void UpdateScreen(HWND hwnd, bool showGameOverDialog = true) {
     const auto mat = g_charEngine->get_board().get_display_matrix();
     bool isOver = (g_charEngine->get_status() != bgf::GameStatus::IN_PROGRESS);
 
-    for (int r = 0; r < 5; ++r) {
-        for (int c = 0; c < 5; ++c) {
+    for (int r = 0; r < MAX_GRID_ROWS; ++r) {
+        for (int c = 0; c < MAX_GRID_COLS; ++c) {
             if (!IsCellVisibleInGame(g_currentGame, r, c)) continue;
             char ch = mat[r][c];
             std::string label;
@@ -228,6 +232,12 @@ void UpdateScreen(HWND hwnd, bool showGameOverDialog = true) {
     if (g_currentGame == GAME_5X5) {
         extraInfo = "  |  3-in-a-row: X=" + std::to_string(FiveByFiveBoard::countThrees(mat, 'X')) +
                     " O=" + std::to_string(FiveByFiveBoard::countThrees(mat, 'O'));
+    } else if (g_currentGame == GAME_SUS) {
+        const auto* sb = dynamic_cast<const SUS_Board*>(&g_charEngine->get_board());
+        if (sb) {
+            extraInfo = "  |  Score S=" + std::to_string(sb->get_score('S')) +
+                        " U=" + std::to_string(sb->get_score('U'));
+        }
     }
 
     if (isOver) {
@@ -244,7 +254,11 @@ void UpdateScreen(HWND hwnd, bool showGameOverDialog = true) {
         status += extraInfo;
         SetWindowTextA(g_statusText, status.c_str());
 
-        if (g_currentGame == GAME_4X4) {
+        if (g_currentGame == GAME_SUS) {
+            SetWindowTextA(g_hintText, "SUS (3x3): Player 1 places 'S', Player 2 places 'U'. Most S-U-S wins.");
+        } else if (g_currentGame == GAME_FOUR_IN_ROW) {
+            SetWindowTextA(g_hintText, "Four-in-a-Row (6x7): click any square in a column to drop your piece.");
+        } else if (g_currentGame == GAME_4X4) {
             if (g_hasOrigin) {
                 std::string sel = "Selected token at (" + std::to_string(g_originR) + "," +
                                   std::to_string(g_originC) + ") - click an adjacent empty square.";
@@ -287,11 +301,6 @@ void StartSelectedGame(HWND hwnd) {
 
     LayoutBoardForGame(g_currentGame);
 
-    if (g_currentGame >= GAME_SUS_PENDING) {
-        UpdateScreen(hwnd, false);
-        return;
-    }
-
     if (g_isNumerical) {
         auto board = std::make_shared<NumericalBoard>();
         auto p1 = std::make_shared<bgf::Player<int>>("Player 1", 1, bgf::PlayerType::HUMAN);
@@ -313,9 +322,25 @@ void StartSelectedGame(HWND hwnd) {
 
     if (g_currentGame == GAME_WORD) {
         p1 = std::make_shared<bgf::Player<char>>("Player 1", '1', bgf::PlayerType::HUMAN);
+    } else if (g_currentGame == GAME_SUS) {
+        p1 = std::make_shared<bgf::Player<char>>("Player 1", 'S', bgf::PlayerType::HUMAN);
     }
 
     switch (g_currentGame) {
+    case GAME_SUS:
+        board = std::make_shared<SUS_Board>();
+        if (g_currentMode == MODE_VS_AI) p2 = std::make_shared<SUS_AIPlayer>("Smart AI", 'U');
+        else if (g_currentMode == MODE_VS_RANDOM) p2 = std::make_shared<bgf::RandomPlayer<char>>("Random Bot", 'U');
+        else p2 = std::make_shared<bgf::Player<char>>("Player 2", 'U', bgf::PlayerType::HUMAN);
+        break;
+
+    case GAME_FOUR_IN_ROW:
+        board = std::make_shared<FourInRow_Board>();
+        if (g_currentMode == MODE_VS_AI) p2 = std::make_shared<FourInRow_AIPlayer>("Smart AI", 'O');
+        else if (g_currentMode == MODE_VS_RANDOM) p2 = std::make_shared<bgf::RandomPlayer<char>>("Random Bot", 'O');
+        else p2 = std::make_shared<bgf::Player<char>>("Player 2", 'O', bgf::PlayerType::HUMAN);
+        break;
+
     case GAME_5X5:
         board = std::make_shared<FiveByFiveBoard>();
         if (g_currentMode == MODE_VS_AI) p2 = std::make_shared<FiveByFiveSmartPlayer>("Smart AI", 'O');
@@ -480,7 +505,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         g_uiFont = CreateFontA(16, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
             DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
             DEFAULT_QUALITY, DEFAULT_PITCH | FF_SWISS, "Segoe UI");
-        g_medFont = CreateFontA(28, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
+        g_medFont = CreateFontA(26, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
             DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
             DEFAULT_QUALITY, DEFAULT_PITCH | FF_SWISS, "Segoe UI");
         g_bigFont = CreateFontA(44, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE,
@@ -488,10 +513,12 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             DEFAULT_QUALITY, DEFAULT_PITCH | FF_SWISS, "Segoe UI");
 
         g_gameCombo = CreateWindowA("COMBOBOX", "", WS_VISIBLE | WS_CHILD | CBS_DROPDOWNLIST | WS_VSCROLL,
-            15, 14, 215, 260, hwnd, (HMENU)ID_GAME_COMBO, nullptr, nullptr);
+            18, 14, 235, 280, hwnd, (HMENU)ID_GAME_COMBO, nullptr, nullptr);
         SendMessageA(g_gameCombo, WM_SETFONT, (WPARAM)g_uiFont, TRUE);
 
         const char* gameNames[] = {
+            "#1  SUS Tic-Tac-Toe",
+            "#2  Four-in-a-Row (6x7)",
             "#3  5x5 Tic-Tac-Toe",
             "#4  Word Tic-Tac-Toe",
             "#5  Misere Tic-Tac-Toe",
@@ -501,9 +528,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             "#9  Numerical Tic-Tac-Toe",
             "#11 Infinity Tic-Tac-Toe",
             "#13 Memory Tic-Tac-Toe",
-            "XO  Classic Tic-Tac-Toe",
-            "#1  SUS [Pending Member 1]",
-            "#2  Four-in-a-Row [Pending]"
+            "XO  Classic Tic-Tac-Toe"
         };
         for (const char* name : gameNames) {
             SendMessageA(g_gameCombo, CB_ADDSTRING, 0, (LPARAM)name);
@@ -511,7 +536,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         SendMessageA(g_gameCombo, CB_SETCURSEL, GAME_4X4, 0);
 
         g_modeCombo = CreateWindowA("COMBOBOX", "", WS_VISIBLE | WS_CHILD | CBS_DROPDOWNLIST,
-            240, 14, 160, 150, hwnd, (HMENU)ID_MODE_COMBO, nullptr, nullptr);
+            265, 14, 165, 150, hwnd, (HMENU)ID_MODE_COMBO, nullptr, nullptr);
         SendMessageA(g_modeCombo, WM_SETFONT, (WPARAM)g_uiFont, TRUE);
         SendMessageA(g_modeCombo, CB_ADDSTRING, 0, (LPARAM)"Human vs Smart AI");
         SendMessageA(g_modeCombo, CB_ADDSTRING, 0, (LPARAM)"Human vs Random");
@@ -519,30 +544,30 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         SendMessageA(g_modeCombo, CB_SETCURSEL, MODE_VS_AI, 0);
 
         g_btnNew = CreateWindowA("BUTTON", "Start / Reset", WS_VISIBLE | WS_CHILD | BS_PUSHBUTTON,
-            410, 13, 95, 28, hwnd, (HMENU)ID_BTN_NEW, nullptr, nullptr);
+            442, 13, 100, 28, hwnd, (HMENU)ID_BTN_NEW, nullptr, nullptr);
         SendMessageA(g_btnNew, WM_SETFONT, (WPARAM)g_uiFont, TRUE);
 
         g_statusText = CreateWindowA("STATIC", "", WS_VISIBLE | WS_CHILD | SS_CENTER,
-            15, 50, 490, 22, hwnd, nullptr, nullptr, nullptr);
+            15, 50, 530, 22, hwnd, nullptr, nullptr, nullptr);
         SendMessageA(g_statusText, WM_SETFONT, (WPARAM)g_uiFont, TRUE);
 
         g_hintText = CreateWindowA("STATIC", "", WS_VISIBLE | WS_CHILD | SS_CENTER,
-            15, 76, 490, 22, hwnd, nullptr, nullptr, nullptr);
+            15, 76, 530, 22, hwnd, nullptr, nullptr, nullptr);
         SendMessageA(g_hintText, WM_SETFONT, (WPARAM)g_uiFont, TRUE);
 
         g_inputLabel = CreateWindowA("STATIC", "Letter (A-Z):", WS_CHILD | SS_RIGHT,
-            150, 108, 110, 22, hwnd, nullptr, nullptr, nullptr);
+            170, 108, 110, 22, hwnd, nullptr, nullptr, nullptr);
         SendMessageA(g_inputLabel, WM_SETFONT, (WPARAM)g_uiFont, TRUE);
 
         g_inputBox = CreateWindowA("EDIT", "A", WS_CHILD | WS_BORDER | ES_UPPERCASE | ES_CENTER,
-            268, 105, 45, 26, hwnd, (HMENU)ID_INPUT_BOX, nullptr, nullptr);
+            288, 105, 45, 26, hwnd, (HMENU)ID_INPUT_BOX, nullptr, nullptr);
         SendMessageA(g_inputBox, WM_SETFONT, (WPARAM)g_uiFont, TRUE);
 
-        for (int r = 0; r < 5; ++r) {
-            for (int c = 0; c < 5; ++c) {
-                int id = ID_CELL_BASE + (r * 5 + c);
+        for (int r = 0; r < MAX_GRID_ROWS; ++r) {
+            for (int c = 0; c < MAX_GRID_COLS; ++c) {
+                int id = ID_CELL_BASE + (r * MAX_GRID_COLS + c);
                 g_cells[r][c] = CreateWindowA("BUTTON", " ", WS_CHILD | BS_PUSHBUTTON,
-                    0, 0, 70, 70, hwnd, (HMENU)(INT_PTR)id, nullptr, nullptr);
+                    0, 0, 60, 60, hwnd, (HMENU)(INT_PTR)id, nullptr, nullptr);
             }
         }
 
@@ -560,9 +585,9 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             return 0;
         }
 
-        if (id >= ID_CELL_BASE && id < ID_CELL_BASE + 25) {
+        if (id >= ID_CELL_BASE && id < ID_CELL_BASE + MAX_GRID_ROWS * MAX_GRID_COLS) {
             int idx = id - ID_CELL_BASE;
-            HandleCellClick(hwnd, idx / 5, idx % 5);
+            HandleCellClick(hwnd, idx / MAX_GRID_COLS, idx % MAX_GRID_COLS);
             return 0;
         }
     }
@@ -593,7 +618,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow) {
 
     HWND hwnd = CreateWindowA("FCAIBoardGamesWindow", "FCAI Board Games Suite (Win32 GUI)",
         WS_OVERLAPPEDWINDOW & ~WS_THICKFRAME & ~WS_MAXIMIZEBOX,
-        CW_USEDEFAULT, CW_USEDEFAULT, 536, 595,
+        CW_USEDEFAULT, CW_USEDEFAULT, 576, 615,
         nullptr, nullptr, hInstance, nullptr);
 
     ShowWindow(hwnd, nCmdShow);

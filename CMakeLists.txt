@@ -8,6 +8,8 @@ set(GAME_SOURCES
         BoardGame_Framework.h
         XO_Game.h
         XO_Game.cpp
+        SUS.h
+        FourInRow.h
         FiveByFiveBoard.h
         FiveByFivePlayer.h
         FiveByFive_UI.h
@@ -48,6 +50,8 @@ if(WIN32)
             BoardGame_Framework.h
             XO_Game.h
             XO_Game.cpp
+            SUS.h
+            FourInRow.h
             FiveByFiveBoard.h
             FiveByFivePlayer.h
             WordBoard.h
